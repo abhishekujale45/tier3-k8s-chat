@@ -10,7 +10,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com'
+                    url: 'https://github.com/abhishekujale45/tier3-k8s-chat.git'
             }
         }
 
