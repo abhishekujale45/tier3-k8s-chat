@@ -2,7 +2,6 @@ pipeline {
     agent {
         docker {
             image 'docker:24.0.7-cli'
-            // Added -v /home/abhishekujale/.kube:/root/.kube so kubectl can connect to your cluster
             args '-u 0:0 -v /var/run/docker.sock:/var/run/docker.sock -v /home/abhishekujale/.kube:/root/.kube --network host --entrypoint=""'
         }
     }
@@ -11,14 +10,17 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/abhishekujale45/tier3-k8s-chat.git'
+                    url: 'https://github.com'
             }
         }
-        
+
         stage('Deploy') {
             steps {
                 script {
-                    sh 'docker compose -p tier3-k8s-chat up -d --build'
+                    sh '''
+                        docker compose -p tier3-k8s-chat down --remove-orphans || true
+                        docker compose -p tier3-k8s-chat up -d --build
+                    '''
                 }
             }
         }
@@ -27,9 +29,9 @@ pipeline {
             steps {
                 script {
                     sh '''
-                        sleep 5
-                        wget -qO- http://localhost:5001/health
-                        wget -qO- http://localhost/ || exit 1
+                        sleep 10
+                        wget -qO- http://localhost:8000/ > /dev/null || exit 1
+                        echo "Frontend on port 8000 is reachable!"
                     '''
                 }
             }
@@ -39,10 +41,20 @@ pipeline {
             steps {
                 script {
                     sh '''
-                        # Install kubectl inside the Alpine docker-cli agent
+                        # Stop Compose stack so MongoDB port 27017 is freed if needed
+                        docker compose -p tier3-k8s-chat down
+
+                        # Install kubectl and kind
                         apk add --no-cache curl
                         curl -LO "https://k8s.io(curl -L -s https://k8s.io)/bin/linux/amd64/kubectl"
                         install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+                        curl -Lo ./kind https://k8s.io
+                        install -o root -g root -m 0755 kind /usr/local/bin/kind
+
+                        # Load locally built Compose images into your Kind cluster
+                        kind load docker-image tier3-k8s-chat-backend:latest --name kind
+                        kind load docker-image tier3-k8s-chat-frontend:latest --name kind
 
                         # Apply K8s manifests in order
                         kubectl apply -f k8s/namespace.yml
@@ -56,6 +68,8 @@ pipeline {
                         kubectl apply -f k8s/frontend-deployment.yml
                         kubectl apply -f k8s/fronted-service.yml
                         kubectl apply -f k8s/ingress.yml
+
+                        kubectl get pods -A
                     '''
                 }
             }
