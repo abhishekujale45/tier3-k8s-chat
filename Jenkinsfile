@@ -13,6 +13,14 @@ pipeline {
                     url: 'https://github.com/abhishekujale45/tier3-k8s-chat.git'
             }
         }
+        
+        stage('Deploy') {
+            steps {
+                script {
+                    sh 'docker compose -p tier3-k8s-chat up -d --build'
+                }
+            }
+        }
 
         stage('Test') {
             steps {
@@ -26,13 +34,6 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
-            steps {
-                script {
-                    sh 'docker compose -p tier3-k8s-chat up -d --build'
-                }
-            }
-        }
     }
 
     post {
