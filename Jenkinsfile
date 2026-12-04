@@ -2,7 +2,8 @@ pipeline {
     agent {
         docker {
             image 'docker:24.0.7-cli'
-            args '-u 0:0 -v /var/run/docker.sock:/var/run/docker.sock --network host --entrypoint=""'
+            // Added -v /home/abhishekujale/.kube:/root/.kube so kubectl can connect to your cluster
+            args '-u 0:0 -v /var/run/docker.sock:/var/run/docker.sock -v /home/abhishekujale/.kube:/root/.kube --network host --entrypoint=""'
         }
     }
 
@@ -34,6 +35,31 @@ pipeline {
             }
         }
 
+        stage('Deploy to K8s') {
+            steps {
+                script {
+                    sh '''
+                        # Install kubectl inside the Alpine docker-cli agent
+                        apk add --no-cache curl
+                        curl -LO "https://k8s.io(curl -L -s https://k8s.io)/bin/linux/amd64/kubectl"
+                        install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+                        # Apply K8s manifests in order
+                        kubectl apply -f k8s/namespace.yml
+                        kubectl apply -f k8s/sevret.yml
+                        kubectl apply -f k8s/mongo-pv.yml
+                        kubectl apply -f k8s/mongodb-pvc.yml
+                        kubectl apply -f k8s/mongodb-deployment.yml
+                        kubectl apply -f k8s/mongodb-service.yml
+                        kubectl apply -f k8s/backend-deployment.yml
+                        kubectl apply -f k8s/backend-service.yml
+                        kubectl apply -f k8s/frontend-deployment.yml
+                        kubectl apply -f k8s/fronted-service.yml
+                        kubectl apply -f k8s/ingress.yml
+                    '''
+                }
+            }
+        }
     }
 
     post {
