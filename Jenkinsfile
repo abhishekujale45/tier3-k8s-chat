@@ -14,30 +14,8 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
-            steps {
-                script {
-                    sh '''
-                        docker compose -p tier3-k8s-chat down --remove-orphans || true
-                        docker compose -p tier3-k8s-chat up -d --build
-                    '''
-                }
-            }
-        }
 
-        stage('Test') {
-            steps {
-                script {
-                    sh '''
-                        sleep 10
-                        wget -qO- http://localhost:8000/ > /dev/null || exit 1
-                        echo "Frontend on port 8000 is reachable!"
-                    '''
-                }
-            }
-        }
-
-        stage('Deploy to K8s') {
+                stage('Deploy to K8s') {
             steps {
                 script {
                     sh '''
@@ -74,6 +52,20 @@ pipeline {
                 }
             }
         }
+        
+        stage('Test') {
+            steps {
+                script {
+                    sh '''
+                        sleep 10
+                        wget -qO- http://localhost:8000/ > /dev/null || exit 1
+                        echo "Frontend on port 8000 is reachable!"
+                    '''
+                }
+            }
+        }
+
+
     }
 
     post {
