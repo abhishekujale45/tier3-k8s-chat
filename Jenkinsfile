@@ -19,9 +19,9 @@ pipeline {
             steps {
                 script {
                     sh '''
-                        sleep 15
-                        curl -f http://localhost:5001/health
-                        curl -f http://localhost/ || exit 1
+                        sleep 5
+                        wget -qO- http://localhost:5001/health
+                        wget -qO- http://localhost/ || exit 1
                     '''
                 }
             }
