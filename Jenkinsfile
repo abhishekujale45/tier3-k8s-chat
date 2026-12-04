@@ -1,11 +1,17 @@
 pipeline {
-    agent any
+        agent {
+        docker {
+            image 'docker:24.0.7-cli'
+            // Mount the host's Docker socket so docker-compose can build/run containers on the host
+            args '-v /var/run/docker.sock:/var/run/docker.sock --network host'
+        }
+    }
 
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'master',
-                    url: 'https://github.com/iemafzalhassan/full-stack_chatApp.git'
+                git branch: 'main',
+                    url: 'https://github.com/abhishekujale45/tier3-k8s-chat.git'
             }
         }
 
