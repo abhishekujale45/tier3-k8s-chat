@@ -15,19 +15,19 @@ pipeline {
         }
 
 
-                stage('Deploy to K8s') {
+                      stage('Deploy to K8s') {
             steps {
                 script {
                     sh '''
-                        # Stop Compose stack so MongoDB port 27017 is freed if needed
+                        # Stop Compose stack so ports are freed
                         docker compose -p tier3-k8s-chat down
 
-                        # Install kubectl and kind
+                        # Install curl, kubectl, and kind cleanly
                         apk add --no-cache curl
-                        curl -LO "https://k8s.io(curl -L -s https://k8s.io)/bin/linux/amd64/kubectl"
+                        curl -LO "https://k8s.io"
                         install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 
-                        curl -Lo ./kind https://k8s.io
+                        curl -Lo ./kind "https://k8s.io"
                         install -o root -g root -m 0755 kind /usr/local/bin/kind
 
                         # Load locally built Compose images into your Kind cluster
@@ -52,6 +52,8 @@ pipeline {
                 }
             }
         }
+
+
         
         stage('Test') {
             steps {
