@@ -30,7 +30,7 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
-                    sh 'docker-compose up -d --build'
+                    sh 'docker compose -p tier3-k8s-chat up -d --build'
                 }
             }
         }
