@@ -1,9 +1,8 @@
 pipeline {
-        agent {
+    agent {
         docker {
             image 'docker:24.0.7-cli'
-            // Mount the host's Docker socket so docker-compose can build/run containers on the host
-            args '-v /var/run/docker.sock:/var/run/docker.sock --network host'
+            args '-u 0:0 -v /var/run/docker.sock:/var/run/docker.sock --network host --entrypoint=""'
         }
     }
 
