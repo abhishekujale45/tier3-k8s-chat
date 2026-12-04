@@ -1,5 +1,5 @@
 version: v1
-name: chat-App-Name
+name: tier3-k8s-chat
 services:
   mongo:
     image: mongo:latest
